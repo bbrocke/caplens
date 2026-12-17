@@ -39,10 +39,11 @@ async function main() {
   if (JSON.stringify(before) !== JSON.stringify(after)) throw new Error("Provider release changed during download; retry.");
   const updated = (after as Row)?.updated_at;
   if (typeof updated !== "string" || !Number.isFinite(Date.parse(updated))) throw new Error("Missing provider freshness timestamp.");
+  if (Date.now() - Date.parse(updated) > 48 * 3600000 || Date.parse(updated) > Date.now() + 300000) throw new Error("Provider timestamp outside allowed freshness window.");
   const roster = rosterRaw as Record<string, unknown>;
   const players = ["forwards","defensemen","goalies"].flatMap(k => rows(roster[k],k));
-  const ids = players.map(p => p.id);
-  if (ids.some(id => !Number.isSafeInteger(id) || Number(id) <= 0) || new Set(ids).size !== ids.length) throw new Error("Invalid or duplicate NHL roster identity.");
+  const ids = players.map(p => Number(p.id));
+  if (players.some(p => typeof p.id !== "number") || ids.some(id => !Number.isSafeInteger(id) || id <= 0) || new Set(ids).size !== ids.length) throw new Error("Invalid or duplicate NHL roster identity.");
   const contracts = rows(contractRaw,"contracts");
   const annual = rows(seasonRaw,"contract_seasons");
   if (!contracts.some(c => typeof c.contract_key === "string" && typeof c.player_id === "number") || !annual.some(c => typeof c.contract_key === "string" && typeof c.season === "string")) throw new Error("Unexpected provider schema.");
@@ -55,7 +56,7 @@ async function main() {
   const existing = [...new Map([...(live.data ?? []),...(stored.data ?? [])].map(p => [p.id,p])).values()] as unknown as Row[];
   const report = players.map(p => {
     const old = existing.find(x => x.nhl_player_id === p.id);
-    const candidates = contracts.filter(c => c.player_id === p.id && season(c.start_season) !== null && season(c.end_season) !== null && season(c.start_season)! <= 2026 && season(c.end_season)! >= 2026 && c.contract_type !== "PTO" && c.bought_out !== true);
+    const candidates = contracts.filter(c => c.player_id === p.id && season(c.start_season) !== null && season(c.end_season) !== null && season(c.start_season)! <= 2026 && season(c.end_season)! >= 2026 && c.contract_type !== "PTO" && c.bought_out === false);
     const chosen = candidates.length === 1 ? candidates[0] : null;
     const years = chosen ? annual.filter(y => y.contract_key === chosen.contract_key && y.season === SEASON) : [];
     const year = years.length === 1 ? years[0] : null;
@@ -63,12 +64,13 @@ async function main() {
     const oldCurrent = oldContracts.filter(c => season(c.start_season) !== null && season(c.end_season) !== null && season(c.start_season)! <= 2026 && season(c.end_season)! >= 2026);
     const hit = year && !conflict(year) && chosen && !conflict(chosen) ? money(year.cap_hit_usd) : null;
     const aav = year && !conflict(year) && chosen && !conflict(chosen) ? money(year.aav_usd) : null;
+    // These legacy summary amounts are not verified for the target season.
     const storedHit = oldCurrent.length === 1 ? money(oldCurrent[0].cap_hit) : null;
     const storedTeam = (old?.teams as Row | null)?.abbreviation ?? null;
     const review = !chosen || !year || hit === null || oldCurrent.length > 1 || (chosen && conflict(chosen)) || (year && conflict(year));
     return { nhlPlayerId:p.id, name:[(p.firstName as Row)?.default,(p.lastName as Row)?.default].join(" "), storedTeam, currentTeam:TEAM,
-      storedSeasonCapHit:storedHit, incomingSeasonCapHit:hit, incomingAav:aav,
-      delta:hit !== null && storedHit !== null ? hit-storedHit:null,
+      storedUnverifiedSummaryCapHit:storedHit, incomingSeasonCapHit:hit, incomingAav:aav,
+      unverifiedSummaryDelta:hit !== null && storedHit !== null ? hit-storedHit:null,
       startSeason:chosen?.start_season ?? null,endSeason:chosen?.end_season ?? null,
       contractKey:chosen?.contract_key ?? null, sourceIds:year?.source_ids ?? chosen?.source_ids ?? null,
       confidence:year?.best_tier ?? chosen?.best_tier ?? null, providerFlags:chosen?.flags ?? null,
@@ -76,7 +78,7 @@ async function main() {
       action:review?"review":!old?"propose_player_and_contract":storedTeam!==TEAM?"review_team_change":oldCurrent.length===0?"propose_new_contract":storedHit!==hit?"review_amount_change":"retain",
       candidateCount:candidates.length,annualRowCount:years.length };
   });
-  const departed = existing.filter(p => (p.teams as Row | null)?.abbreviation === TEAM && !ids.includes(p.nhl_player_id)).map(p => ({nhlPlayerId:p.nhl_player_id,name:p.full_name,action:"review_roster_absence"}));
+  const departed = existing.filter(p => (p.teams as Row | null)?.abbreviation === TEAM && !ids.includes(Number(p.nhl_player_id))).map(p => ({nhlPlayerId:p.nhl_player_id,name:p.full_name,action:"review_roster_absence"}));
   console.log(JSON.stringify({team:TEAM,season:SEASON,retrievedAt:new Date().toISOString(),providerUpdatedAt:updated,providerAgeHours:(Date.now()-Date.parse(updated))/3600000,rosterCount:players.length,storedDallasCount:stored.data?.length,knownSeasonCapHits:report.filter(r=>r.incomingSeasonCapHit!==null).length,report,departed,warning:"Read-only proposals; NHL roster membership is not proof of cap-accounting status. No writes performed."},null,2));
 }
 main().catch(error=>{console.error(error instanceof Error?error.message:String(error));process.exitCode=1;});
