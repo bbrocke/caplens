@@ -112,3 +112,5 @@ jobs:
           SELECT source,season,count(*) FROM caplens_stage.contract_claims WHERE season='2026-27' GROUP BY 1,2;
           SQL
           echo 'Actual release candidate import and replay reconciliation passed.'
+      - name: Audit cap discrepancies and current Dallas roster
+        run: node scripts/staging/audit-reconciliation.mjs "$RUNNER_TEMP/caplens-external/batch.json"
