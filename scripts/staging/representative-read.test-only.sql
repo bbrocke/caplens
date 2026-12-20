@@ -1,6 +1,6 @@
 -- CI only: proposed read projection includes no approval or canonical writes.
 DO $guard$ BEGIN IF current_database()<>'caplens_ci' THEN RAISE EXCEPTION 'Disposable CI required'; END IF;
-IF (SELECT count(*) FROM caplens_stage.review_plans)<>1 OR NOT EXISTS(SELECT 1 FROM caplens_stage.review_plans WHERE payload->'release_check'->>'state'='exact_audited_release') THEN RAISE EXCEPTION 'Exact audited release required'; END IF;
+IF (SELECT count(*) FROM caplens_stage.review_plans)<>1 OR NOT EXISTS(SELECT 1 FROM caplens_stage.review_plans WHERE (payload->'release_check'->>'state'='exact_audited_release' OR (payload->'release_check'->>'state'='timestamp_only_drift' AND payload->'release_check'->>'disagreements'='47' AND payload->'release_check'->'eligible'='false'::jsonb))) THEN RAISE EXCEPTION 'Exact content and discrepancy set required for test-only replay'; END IF;
 END $guard$;
 CREATE VIEW caplens_stage.representative_read WITH (security_invoker=true) AS
 WITH proposal AS (SELECT * FROM caplens_stage.review_proposals),

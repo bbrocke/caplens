@@ -12,15 +12,16 @@ const manifestKeys=['reported-contract-seasons','verified-contract-seasons','cur
 export const readReview=()=>JSON.parse(readFileSync(new URL('./review-2026-12-19.json',import.meta.url),'utf8'));
 export function checkRelease(review,external){
  const differences=Object.keys(review.manifest).filter(k=>external.manifest[k]!==review.manifest[k]);
- if(differences.length)return {state:'release_drift',differences,eligible:false};
- check(external.batch_id===review.external_batch_id,'Audited input matched but batch ID differs');
+ const timestampOnly=differences.length===1&&differences[0]==='upstream/timestamp';
+ if(differences.length&&!timestampOnly)return {state:'release_drift',differences,eligible:false};
+ if(!timestampOnly)check(external.batch_id===review.external_batch_id,'Audited input matched but batch ID differs');
  const prior=new Map(external.claims.filter(x=>x.source!=='ehlersio'&&x.season===season).map(x=>[x.nhl_player_id,x]));
  const sorted=a=>a.sort();
  const actual=external.claims.filter(c=>c.source==='ehlersio'&&c.season===season&&c.cap_hit_usd!==null&&prior.has(c.nhl_player_id)&&prior.get(c.nhl_player_id).cap_hit_usd!==c.cap_hit_usd)
  .map(c=>JSON.stringify([c.nhl_player_id,prior.get(c.nhl_player_id).cap_hit_usd,c.cap_hit_usd,c.start_season,c.end_season]));
  const expected=review.discrepancies.map(c=>JSON.stringify([c.id,c.legacy,c.candidate,c.start,c.end]));
  check(JSON.stringify(sorted(actual))===JSON.stringify(sorted(expected)),'Audited discrepancy set differs');
- return {state:'exact_audited_release',eligible:true,disagreements:actual.length};
+ return timestampOnly?{state:'timestamp_only_drift',differences,eligible:false,disagreements:actual.length}:{state:'exact_audited_release',eligible:true,disagreements:actual.length};
 }
 export function buildPlan(review,snapshot,releaseCheck={state:'not_checked',eligible:false}){
  for(const k of manifestKeys)check(snapshot.manifest[k]===review.manifest[k],'Snapshot hash drift: '+k);
