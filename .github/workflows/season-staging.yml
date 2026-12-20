@@ -70,6 +70,8 @@ jobs:
           SQL
           echo 'PostgreSQL schema, rollback fixtures, RLS, 691 claims, 25 corrections and replay checks passed.'
       - name: Download actual public release and check provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: python3 scripts/staging/fetch-upstream-release.py "$RUNNER_TEMP/nhl-release"
       - name: Prepare, summarize and load real external candidate batch twice
         shell: bash
