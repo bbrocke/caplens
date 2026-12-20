@@ -66,27 +66,50 @@ export function fromSnapshot(reported, verified, corrections) {
 // Upstream release files are optional. Only explicit season rows qualify;
 // contract summary amounts are never copied into absent season rows.
 export function fromUpstream(contracts, seasons, sources, timestamp) {
-  const contractMap = new Map(), sourceMap = new Map(), seen = new Set();
-  for (const c of arr(contracts,'contracts')) {
-    check(typeof c.contract_key === 'string' && c.contract_key.length > 0 && !contractMap.has(c.contract_key), 'Invalid or duplicate upstream contract key');
-    contractMap.set(c.contract_key,c);
+  const contractMap = new Map(), sourceMap = new Map(), claims = [], held = [];
+  const keyOk = value => typeof value === 'string' && value.trim().length > 0;
+  const groupCounts = (rows, key) => {
+    const counts = new Map();
+    for (const row of rows) counts.set(key(row), (counts.get(key(row)) ?? 0) + 1);
+    return counts;
+  };
+  const contractRows = arr(contracts,'contracts'), sourceRows = arr(sources,'sources'), seasonRows = arr(seasons,'contract_seasons');
+  for (const [label, rows, expected] of [
+    ['contracts',contractRows,timestamp?.n_contracts],
+    ['sources',sourceRows,timestamp?.n_sources],
+    ['contract_seasons',seasonRows,timestamp?.n_contract_seasons]
+  ]) if (expected != null) check(Number.isSafeInteger(expected) && expected === rows.length, 'Release row count mismatch: '+label);
+  const contractCounts = groupCounts(contractRows,c=>c.contract_key);
+  const sourceCounts = groupCounts(sourceRows,s=>s.source_id);
+  const seasonKey = r => JSON.stringify([r.contract_key,r.season]);
+  const seasonCounts = groupCounts(seasonRows,seasonKey);
+  function hold(kind,index,reasons,raw) {
+    held.push({source:'ehlersio',record_key:kind+':'+index+':'+sha256(JSON.stringify(raw)).slice(0,24),reasons,raw});
   }
-  for (const s of arr(sources,'sources')) {
-    check(typeof s.source_id === 'string' && s.source_id.length > 0 && !sourceMap.has(s.source_id), 'Invalid or duplicate upstream source ID');
-    sourceMap.set(s.source_id,s);
+  for (const [index,c] of contractRows.entries()) {
+    if (!keyOk(c.contract_key) || contractCounts.get(c.contract_key)!==1) {
+      hold('contract',index,[keyOk(c.contract_key)?'duplicate_contract_key':'invalid_contract_key'],c);
+    } else contractMap.set(c.contract_key,c);
+  }
+  for (const [index,s] of sourceRows.entries()) {
+    if (!keyOk(s.source_id) || sourceCounts.get(s.source_id)!==1) {
+      hold('source',index,[keyOk(s.source_id)?'duplicate_source_id':'invalid_source_id'],s);
+    } else sourceMap.set(s.source_id,s);
   }
   const observed = typeof timestamp?.updated_at === 'string' ? timestamp.updated_at.slice(0,10) : '';
   check(date(observed), 'Invalid release updated_at');
-  const claims = [], held = [];
-  for (const r of arr(seasons,'contract_seasons')) {
+  for (const [index,r] of seasonRows.entries()) {
     const c = contractMap.get(r.contract_key);
     const key = `${r.contract_key}:${r.season}`;
-    check(!seen.has(key), `Duplicate upstream contract-season ${key}`);
-    seen.add(key);
+    if (!keyOk(r.contract_key) || seasonCounts.get(seasonKey(r))!==1) {
+      hold('season',index,[keyOk(r.contract_key)?'duplicate_contract_season':'invalid_contract_key'],r);
+      continue;
+    }
     const y = seasonStart(r.season);
     const urls = [...new Set(strings(r.source_ids).map(id => sourceMap.get(id)?.url ?? sourceMap.get(id)?.source_url).filter(url))];
     const reasons = [];
     if (!c || !positiveId(c.player_id)) reasons.push('unresolved_player_or_contract');
+    if ((contractCounts.get(r.contract_key)??0)>1) reasons.push('duplicate_contract_key');
     if (c?.player_id != null && r.player_id != null && c.player_id !== r.player_id) reasons.push('player_id_mismatch');
     if (y === null || seasonStart(c?.start_season) === null || seasonStart(c?.end_season) === null
         || y < seasonStart(c?.start_season) || y > seasonStart(c?.end_season)) reasons.push('invalid_or_outside_contract_span');
