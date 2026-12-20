@@ -137,26 +137,27 @@ export function makeBatch(snapshot, external, manifest) {
 
 // JSON is dollar-quoted using a collision-checked tag; no source data can become SQL.
 export function loaderSql(batch) {
+  check(typeof batch.batch_id === 'string' && /^[0-9a-f]{64}$/.test(batch.batch_id), 'Invalid batch hash');
   const json = JSON.stringify(batch);
   let tag = '$stage_' + sha256(json).slice(0,24) + '$';
   while (json.includes(tag)) tag = tag.slice(0,-1) + 'x$';
   return `-- Staging only. Review target before execution. Does not reference public tables.
 BEGIN;
-CREATE TEMP TABLE caplens_batch_payload (doc jsonb NOT NULL) ON COMMIT DROP;
-INSERT INTO caplens_batch_payload VALUES (${tag}${json}${tag}::jsonb);
+CREATE TEMP TABLE caplens_batch_payload (batch_id text NOT NULL, doc jsonb NOT NULL) ON COMMIT DROP;
+INSERT INTO caplens_batch_payload VALUES ('${batch.batch_id}',${tag}${json}${tag}::jsonb);
 INSERT INTO caplens_stage.import_batches (batch_id,manifest,payload)
-SELECT doc->>'batch_id',doc->'manifest',doc FROM caplens_batch_payload
+SELECT batch_id,doc->'manifest',doc FROM caplens_batch_payload
 ON CONFLICT (batch_id) DO NOTHING;
 INSERT INTO caplens_stage.contract_claims (batch_id,source,record_key,nhl_player_id,season,start_season,end_season,term_years,cap_hit_usd,aav_usd,observed_on,review_state,source_urls,raw)
-SELECT doc->>'batch_id',r.* FROM caplens_batch_payload,
+SELECT batch_id,r.* FROM caplens_batch_payload,
 jsonb_to_recordset(doc->'claims') AS r(source text,record_key text,nhl_player_id bigint,season text,start_season text,end_season text,term_years integer,cap_hit_usd bigint,aav_usd bigint,observed_on date,review_state text,source_urls jsonb,raw jsonb)
 ON CONFLICT (batch_id,source,record_key) DO NOTHING;
 INSERT INTO caplens_stage.roster_claims (batch_id,record_key,nhl_player_id,season,team,status,observed_on,source_urls,raw)
-SELECT doc->>'batch_id',r.* FROM caplens_batch_payload,
+SELECT batch_id,r.* FROM caplens_batch_payload,
 jsonb_to_recordset(doc->'roster') AS r(record_key text,nhl_player_id bigint,season text,team text,status text,observed_on date,source_urls jsonb,raw jsonb)
 ON CONFLICT (batch_id,record_key) DO NOTHING;
 INSERT INTO caplens_stage.held_claims (batch_id,source,record_key,reasons,raw)
-SELECT doc->>'batch_id',r.* FROM caplens_batch_payload,
+SELECT batch_id,r.* FROM caplens_batch_payload,
 jsonb_to_recordset(doc->'held') AS r(source text,record_key text,reasons jsonb,raw jsonb)
 ON CONFLICT (batch_id,source,record_key) DO NOTHING;
 COMMIT;
