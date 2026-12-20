@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { SEASON_START, formatMoney, fetchPlayers, isOnActiveRoster, type Player } from "@/lib/players";
+import { SEASON_START, formatMoney, fetchPlayers, isVisiblePlayer, REHEARSAL_MODE, type Player } from "@/lib/players";
 import {
   Cell,
   BarChart,
@@ -38,7 +38,7 @@ export default function ComparePage() {
 
     fetchPlayers(season).then(({ players, error }) => {
       if (cancelled) return;
-      setPlayers(players.filter(isOnActiveRoster));
+      setPlayers(players.filter(isVisiblePlayer));
       setError(error);
       setLoading(false);
     }).catch(() => {
@@ -80,6 +80,7 @@ export default function ComparePage() {
     <main className="mx-auto min-h-screen w-full max-w-6xl bg-slate-950 px-4 py-6 text-white sm:p-8">
       <h1 className="text-4xl font-bold">Compare Players</h1>
 
+      {REHEARSAL_MODE && <p className="mt-2 text-amber-200">Isolated rehearsal — proposed amounts, not approved production data.</p>}
       {error && (
         <p className="mt-4 text-red-500">Error: {error}</p>
       )}
@@ -91,7 +92,7 @@ export default function ComparePage() {
       <p className="mt-2 text-slate-400">Contract season: {displaySeason}. Choose up to three players to compare.</p>
       <label className="mt-4 block text-sm">Contract season
         <select value={season} onChange={(event) => {
-          setSeason(Number(event.target.value)); setLoading(true); setError(null); setPlayers([]); setPage(0);
+          setSeason(Number(event.target.value)); setLoading(true); setError(null); setPlayers([]); setPage(0); setSelected([]); setTeam(""); setPosition("");
         }} className="ml-3 min-h-11 rounded-lg border border-slate-700 bg-slate-900 px-3">
           <option value={2026}>2026–27</option>
           <option value={2025}>2025–26</option>
@@ -189,6 +190,7 @@ export default function ComparePage() {
                 <p className="text-xs text-slate-400">Includes {displaySeason}; measured at season start.</p>
                 <p className="text-sm text-slate-400">{p.contractPeriod}</p>
                 <p>Clause: {p.clause}</p>
+                {p.futureExtension && <p>Future extension: {p.futureExtension.start} – {p.futureExtension.end} · reported {formatMoney(p.futureExtension.reportedCapHit)}; individual future season amounts unverified.</p>}
                 <p className="capitalize">
                   {season === 2026 ? p.rosterNote : `Historical contract status: ${p.capStatus}`}
                 </p>

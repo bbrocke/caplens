@@ -5,6 +5,8 @@ import { getSupabase } from "@/lib/supabaseClient";
 
 export const DISPLAY_SEASON = "2026–27";
 export const SEASON_START = 2026;
+// Explicit loopback-only CI rehearsal; normal Supabase path is unchanged.
+export const REHEARSAL_MODE = process.env.NEXT_PUBLIC_CAPLENS_REHEARSAL === "1";
 export const SEASON_CAPS: Record<number, number> = { 2025: 95_500_000, 2026: 104_000_000 };
 
 export type Player = {
@@ -25,6 +27,8 @@ export type Player = {
   capPercent: string;
   seasonStatus: SeasonStatus;
   capStatus: CapStatus;
+  rosterObserved?: boolean;
+  futureExtension?: { start: string; end: string; reportedCapHit: number };
 };
 
 export type SeasonStatus = "active" | "inactive" | "retired" | "deceased" | "overseas";
@@ -55,6 +59,12 @@ export type ContractRow = {
   cap_status: Exclude<CapStatus, "none"> | null;
 };
 
+type ReviewProposal = {
+  proposed_cap_hit_usd: number;
+  evidence_urls: string[];
+  review_state: "pending_approval";
+  details: { start?: string; end?: string; correct_start?: string; correct_end?: string; contract_start?: string | null; contract_end?: string | null; reported_aav_usd?: number | null; performance_bonus_usd?: number | null; roster_membership?: string; active_status?: null; };
+};
 export type PlayerRow = {
   nhl_player_id?: number | null;
   id: string;
@@ -63,6 +73,7 @@ export type PlayerRow = {
   season_status: SeasonStatus | null;
   teams: { abbreviation: string; cap_limit: number | null } | null;
   contracts: ContractRow[] | null;
+  review_preview?: { decision: ReviewProposal | null; roster: ReviewProposal | null; extension: ReviewProposal | null; term: ReviewProposal | null };
 };
 
 const PLAYERS_QUERY = `
@@ -111,8 +122,8 @@ export function formatMoney(value: number | null): string {
   }).format(value);
 }
 
-export function formatPlayer(row: PlayerRow, season = SEASON_START): Player {
-  const correction = rosterCorrections.find((entry) => entry.nhlPlayerId === row.nhl_player_id);
+export function formatPlayer(row: PlayerRow, season = SEASON_START, rehearsal = false): Player {
+  const correction = season === 2026 ? rosterCorrections.find((entry) => entry.nhlPlayerId === row.nhl_player_id) : undefined;
   const status = season === 2026 ? correction?.status : null;
   const noCurrentContract = Boolean(status);
   const contract = noCurrentContract ? null : currentContract(row.contracts, season);
@@ -128,7 +139,7 @@ export function formatPlayer(row: PlayerRow, season = SEASON_START): Player {
   const end = amounts?.endSeason ?? contract?.end_season;
   const teamCapLimit = SEASON_CAPS[season];
   if (!teamCapLimit) throw new Error(`Unsupported contract season: ${season}`);
-  return {
+  const player: Player = {
     id: row.id,
     name: row.full_name,
     team: correction ? correction.team ?? "Free agent" : row.teams?.abbreviation || "-",
@@ -152,12 +163,52 @@ export function formatPlayer(row: PlayerRow, season = SEASON_START): Player {
     // A verified contract establishes amounts, not an active NHL roster slot.
     capStatus: metadata?.cap_status || (amounts || contract ? "unknown" : "none"),
   };
+  if (!rehearsal || season !== 2026 || !row.review_preview) return player;
+  const {decision, roster, extension, term} = row.review_preview;
+  if (noCurrentContract) return player; // Never override an unsigned/retired hold.
+  const proposed = decision ?? roster;
+  if (proposed?.review_state === "pending_approval") {
+    player.capHit = proposed.proposed_cap_hit_usd;
+    player.capPercent = ((player.capHit / teamCapLimit) * 100).toFixed(1);
+    player.amountSource = proposed.evidence_urls[0] ?? null;
+    player.amountReview = "source";
+    player.capStatus = "unknown";
+  }
+  if (roster?.review_state === "pending_approval" && roster.details.roster_membership === "observed") {
+    player.rosterObserved = true;
+    player.team = "DAL";
+    player.rosterNote = "Dallas roster observed · active status unverified";
+    player.capStatus = "unknown";
+    if (roster.details.reported_aav_usd != null) player.aav = roster.details.reported_aav_usd;
+    if (roster.details.contract_start && roster.details.contract_end) {
+      player.contractPeriod = `${roster.details.contract_start} – ${roster.details.contract_end}`;
+      player.years = 1; player.yearsRemaining = 1;
+    }
+  }
+  if (term?.review_state === "pending_approval" && term.details.correct_start && term.details.correct_end) {
+    player.contractPeriod = `${term.details.correct_start} – ${term.details.correct_end}`;
+    player.years = seasonStart(term.details.correct_end)! - seasonStart(term.details.correct_start)! + 1;
+    player.yearsRemaining = seasonStart(term.details.correct_end)! - season + 1;
+  }
+  if (extension?.review_state === "pending_approval" && extension.details.start && extension.details.end) {
+    player.futureExtension = {start:extension.details.start,end:extension.details.end,reportedCapHit:extension.proposed_cap_hit_usd};
+  }
+  return player;
 }
 
 export async function fetchPlayers(season = SEASON_START): Promise<{
   players: Player[];
   error: string | null;
 }> {
+  if (REHEARSAL_MODE) {
+    try {
+      if (typeof window !== "undefined" && !["127.0.0.1", "localhost"].includes(window.location.hostname)) throw new Error("Rehearsal is loopback-only");
+      const response = await fetch("http://127.0.0.1:4179/players", {cache:"no-store"});
+      if (!response.ok) throw new Error("Rehearsal projection unavailable");
+      const rows: PlayerRow[] = await response.json();
+      return {players:rows.map(row=>formatPlayer(row,season,true)),error:null};
+    } catch { return {players:[],error:"Isolated rehearsal projection unavailable"}; }
+  }
   let supabase;
   try {
     supabase = getSupabase();
@@ -208,6 +259,11 @@ export function computeTeamBreakdown(players: Player[]): TeamBreakdown[] {
 // shouldn't appear in roster/comparison views.
 export function isOnActiveRoster(player: Player): boolean {
   return player.seasonStatus === "active";
+}
+
+// Observations are searchable, but do not imply an active roster slot.
+export function isVisiblePlayer(player: Player): boolean {
+  return Boolean(player.rosterObserved) || isOnActiveRoster(player);
 }
 
 // Clamps a percent value (string or number) to [0, 100] for use as a CSS width.

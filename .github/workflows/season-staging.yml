@@ -129,3 +129,42 @@ jobs:
           pg < "$RUNNER_TEMP/caplens-review/load-review.sql"
           pg < scripts/staging/review-rehearsal.test.sql
           echo '75 pending review proposals loaded and replayed; original claims and legacy fixture unchanged.'
+      - name: Representative PostgreSQL schema and private read projection
+        shell: bash
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          pg() { docker exec -i "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d caplens_ci "$@"; }
+          pg < scripts/staging/representative-fixture.test-only.sql
+          pg < scripts/staging/representative-read.test-only.sql
+          pg -Atc 'select jsonb_agg(to_jsonb(r) order by nhl_player_id) from caplens_stage.representative_read r' > "$RUNNER_TEMP/representative-players.json"
+          echo 'Representative PostgreSQL: 31 original identities, 4 proposed observations, 35 read rows; no fixture writes by projection.'
+      - name: Application unit tests, lint and production build for isolated preview
+        env:
+          NEXT_PUBLIC_CAPLENS_REHEARSAL: "1"
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: |
+          npm ci --no-audit --no-fund
+          npx tsx --test tests/*.test.ts
+          npm run lint
+          npm run build
+      - name: Browser verification on loopback only
+        env:
+          NEXT_PUBLIC_CAPLENS_REHEARSAL: "1"
+          NEXT_TELEMETRY_DISABLED: "1"
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/caplens-browser" --no-save --ignore-scripts playwright@1.58.2
+          "$RUNNER_TEMP/caplens-browser/node_modules/.bin/playwright" install --with-deps chromium
+          node scripts/staging/serve-representative.mjs "$RUNNER_TEMP/representative-players.json" > "$RUNNER_TEMP/representative-server.log" 2>&1 &
+          API_PID=$!
+          npm run start -- --hostname 127.0.0.1 --port 3006 > "$RUNNER_TEMP/caplens-next.log" 2>&1 &
+          APP_PID=$!
+          trap 'kill "$API_PID" "$APP_PID" 2>/dev/null || true; cat "$RUNNER_TEMP/caplens-next.log"' EXIT
+          for i in {1..60}; do
+            if curl --fail --silent http://127.0.0.1:3006/ >/dev/null; then break; fi
+            sleep 2
+          done
+          node scripts/staging/browser-rehearsal.mjs "$RUNNER_TEMP/caplens-browser"
