@@ -43,7 +43,23 @@ test('PTO, retained-adjusted and invalid season span held',()=>{
  assert.ok(upstream({...row,flags:'retained_salary_adjusted'}).held[0].reasons.includes('adjusted_or_unconfirmed_source'));
  assert.ok(upstream({...row,season:'2029-30'}).held[0].reasons.includes('invalid_or_outside_contract_span'));
 });
-test('duplicate upstream rows fail closed',()=>assert.throws(()=>fromUpstream([contract],[row,row],sources,timestamp),/Duplicate/));
+test('duplicate upstream seasons are both quarantined',()=>{
+ const x=fromUpstream([contract],[row,row],sources,timestamp);
+ assert.equal(x.claims.length,0); assert.equal(x.held.length,2);
+ assert.ok(x.held.every(r=>r.reasons.includes('duplicate_contract_season')));
+ assert.equal(new Set(x.held.map(r=>r.record_key)).size,2);
+});
+test('duplicate upstream contract keys and dependent season are all held',()=>{
+ const x=fromUpstream([contract,{...contract,player_id:13}],[row],sources,timestamp);
+ assert.equal(x.claims.length,0); assert.equal(x.held.length,3);
+ assert.ok(x.held.every(r=>r.reasons.includes('duplicate_contract_key')));
+});
+test('duplicate source IDs do not provide evidence',()=>{
+ const x=fromUpstream([contract],[row],[...sources,{...sources[0],url:'https://example.test/other'}],timestamp);
+ assert.equal(x.claims.length,0); assert.equal(x.held.length,3);
+ assert.ok(x.held.some(r=>r.reasons.includes('missing_season_provenance')));
+});
+test('release declared row counts must match files',()=>assert.throws(()=>fromUpstream([contract],[row],sources,{...timestamp,n_contracts:2}),/Release row count mismatch/));
 test('external disagreements preserved rather than replacing existing claims',()=>{
  const x=fromSnapshot([sample],[],[]), y=upstream({...row,cap_hit_usd:2000000});
  const b=makeBatch(x,y,{}); assert.equal(b.claims.length,2); assert.deepEqual(b.claims.map(r=>r.cap_hit_usd),[1000000,2000000]);
