@@ -4,7 +4,8 @@ import {
   fetchPlayers,
   computeTeamBreakdown,
   clampPercent,
-  isOnActiveRoster,
+  isVisiblePlayer,
+  REHEARSAL_MODE,
 } from "@/lib/players";
 
 export const dynamic = "force-dynamic";
@@ -16,9 +17,11 @@ export default async function Home() {
     return <main className="p-8 text-red-500">Error: {error}</main>;
   }
 
-  const players = allPlayers.filter(isOnActiveRoster);
+  const players = allPlayers.filter(isVisiblePlayer);
   const amountsComplete = players.length > 0 && players.every((player) => player.capHit !== null);
-  const teamBreakdown = amountsComplete ? computeTeamBreakdown(players) : [];
+  const teamBreakdown = !REHEARSAL_MODE && amountsComplete ? computeTeamBreakdown(players) : [];
+  const observedDallas = players.filter(p=>p.team==="DAL" && p.rosterObserved);
+  const observedTotal = observedDallas.reduce((total,p)=>total+(p.capHit??0),0);
 
   return (
     <main className="min-h-screen bg-slate-950 p-8 text-white">
@@ -27,6 +30,7 @@ export default async function Home() {
         NHL Contract Comparison Tool · {DISPLAY_SEASON}
       </p>
 
+      {REHEARSAL_MODE && <section className="mt-8 rounded-xl border border-amber-700 p-5"><h2 className="font-semibold">Isolated rehearsal — proposals only</h2><p>Dallas observed roster: {observedDallas.length} players. Nominal contract sum: {formatMoney(observedTotal)}.</p><p>Not active roster or official cap space; pending approval.</p></section>}
       <section className="mt-8 rounded-2xl border border-slate-800 bg-slate-900 p-6">
         <h2 className="text-2xl font-bold">Gross Roster Contract Totals</h2>
         <p className="mt-2 text-sm text-slate-400">
@@ -35,7 +39,7 @@ export default async function Home() {
           retained salary, and dead cap. Missing or ambiguous season contracts are excluded; totals may be incomplete. Team assignments reflect the loaded roster, not a verified historical snapshot.
         </p>
 
-        {!amountsComplete && <p className="mt-4 text-amber-200">Team totals are unavailable while season amounts are being verified. Compare individual verified contracts on the comparison page.</p>}
+        {(!amountsComplete || REHEARSAL_MODE) && <p className="mt-4 text-amber-200">Team totals are unavailable while season amounts are being verified. Compare individual verified contracts on the comparison page.</p>}
         <div className="mt-6 grid gap-4 md:grid-cols-3">
           {teamBreakdown.map((team) => (
             <div

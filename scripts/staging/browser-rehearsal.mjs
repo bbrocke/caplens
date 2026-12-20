@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {resolve} from 'node:path';
+const require=createRequire(resolve(process.argv[2],'package.json'));
+const {chromium}=require('playwright');
+const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
+try {
+ const page=await browser.newPage({viewport:{width:390,height:844}});
+ await page.goto('http://127.0.0.1:3006/');
+ await page.getByText('Dallas observed roster: 25 players.',{exact:false}).waitFor();
+ assert.match(await page.locator('body').innerText(),/\$106,430,333/);
+ assert.match(await page.locator('body').innerText(),/Not active roster or official cap space/);
+ await page.getByRole('link',{name:'Compare'}).click();
+ await page.getByRole('searchbox',{name:'Search players'}).fill('Jamie Benn');
+ await page.getByRole('button',{name:/Jamie Benn/}).click();
+ await page.getByText('Cap Hit: $850,000',{exact:true}).waitFor();
+ await page.getByText('AAV (may include performance bonuses): $2,000,000',{exact:true}).waitFor();
+ await page.getByText('Dallas roster observed · active status unverified',{exact:true}).waitFor();
+ await page.getByRole('searchbox',{name:'Search players'}).fill('Sam Steel');
+ await page.getByRole('button',{name:/Sam Steel/}).click();
+ await page.getByText(/Future extension: 2027-28/).waitFor();
+ await page.getByRole('searchbox',{name:'Search players'}).fill('Mikko Rantanen');
+ await page.getByRole('button',{name:/Mikko Rantanen/}).click();
+ await page.getByText('2025-26 – 2032-33',{exact:true}).waitFor();
+ await page.getByRole('heading',{name:'Selected (3/3)'}).waitFor();
+ await page.getByRole('heading',{name:/Cap Hit Comparison/}).waitFor();
+ await page.locator('.recharts-bar-rectangle').first().waitFor();
+ await page.getByLabel('Contract season',{exact:true}).selectOption('2025');
+ await page.getByRole('heading',{name:'Selected (0/3)'}).waitFor();
+ await page.getByRole('searchbox',{name:'Search players'}).fill('Jamie Benn');
+ await page.getByText('No players match. Try another search or filter.').waitFor();
+ await page.getByLabel('Contract season',{exact:true}).selectOption('2026');
+ await page.getByRole('searchbox',{name:'Search players'}).fill('Jonathan Drouin');
+ await page.getByRole('button',{name:/Jonathan Drouin/}).click();
+ await page.getByText('Cap Hit: Unknown',{exact:true}).waitFor();
+ assert.equal(await page.locator('.recharts-bar-rectangle').count(),0);
+ console.log('Browser: home projection, mobile search, three-player comparison, chart, season reset, unknown and future extension passed.');
+} finally {await browser.close();}

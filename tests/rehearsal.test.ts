@@ -1,0 +1,5 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {formatPlayer,isOnActiveRoster,isVisiblePlayer,computeTeamBreakdown,type PlayerRow} from "../lib/players";
+const base: PlayerRow={id:"test",nhl_player_id:8473994,full_name:"Jamie Benn",position:"L",season_status:"inactive",teams:{abbreviation:"DAL",cap_limit:null},contracts:[],review_preview:{decision:null,term:null,extension:null,roster:{proposed_cap_hit_usd:850000,review_state:"pending_approval",evidence_urls:["https://puckpedia.com/player/jamie-benn"],details:{roster_membership:"observed",active_status:null,contract_start:"2026-27",contract_end:"2026-27",reported_aav_usd:2000000,performance_bonus_usd:1150000}}}};
+test("rehearsal is explicit, observations do not imply active status",()=>{assert.equal(formatPlayer(base).capHit,null);const p=formatPlayer(base,2026,true);assert.equal(p.capHit,850000);assert.equal(p.aav,2000000);assert.equal(p.capStatus,"unknown");assert.equal(isOnActiveRoster(p),false);assert.equal(isVisiblePlayer(p),true);assert.deepEqual(computeTeamBreakdown([p]),[]);assert.equal(formatPlayer(base,2025,true).rosterObserved,undefined)});

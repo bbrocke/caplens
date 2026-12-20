@@ -1,0 +1,1190 @@
+{
+  "audit": "2026-12-19",
+  "observed_at": "2026-12-20T05:39:45.284Z",
+  "source_run": "https://github.com/bbrocke/caplens/actions/runs/50587001070",
+  "external_batch_id": "c34e49a67c767b299d2f720bef3be4c6e907930adc339725f5e2a60884826a88",
+  "manifest": {
+    "reported-contract-seasons": "fec58e353397cc2455b395fa124c0d61312cd70f002a187fe4dce0a05935bfbf",
+    "verified-contract-seasons": "108a6e69291ceee5245215559502ad4f9ab1b77c925bee1261bf850c419ea913",
+    "current-roster-corrections": "59f248c09c5a658dac3a5582d3caebca0fd0831a6f8f8dbccf29ac32a6add788",
+    "upstream/contracts": "3d5ad97caf404f9fd6a8e321668ad81492b7c88cf1acdc1c7bd65aefd1e23e4a",
+    "upstream/contract_seasons": "7da296c61c47d1c8072f1515b7e383ab9c2dca8d77d1da5bee8f02330067fd24",
+    "upstream/sources": "398d3ff545e116cfc79adeeb12831871606ed8f27aaea05737f6aa72fbca236c",
+    "upstream/timestamp": "563b2578eb7881b8a5f3668864a57a9991abb617afc6be405be8311e585201a5"
+  },
+  "discrepancies": [
+    {
+      "id": 8475791,
+      "name": "Taylor Hall",
+      "legacy": 3166667,
+      "candidate": 3167000,
+      "start": "2025-26",
+      "end": "2027-28",
+      "tier": "D",
+      "upstream": [
+        "https://bsky.app/profile/puckpedia.com/post/3lo2vkwvasg2j"
+      ],
+      "proposed": 3166667,
+      "reason": "Retain legacy; Rounded report",
+      "evidence": [
+        "https://puckpedia.com/signing/9648"
+      ]
+    },
+    {
+      "id": 8476826,
+      "name": "Yanni Gourde",
+      "legacy": 2333333,
+      "candidate": 2330000,
+      "start": "2025-26",
+      "end": "2030-31",
+      "tier": "D",
+      "upstream": [
+        "https://bsky.app/profile/puckpedia.com/post/3lqne77mrmj2r"
+      ],
+      "proposed": 2333333,
+      "reason": "Retain legacy; Rounded report",
+      "evidence": [
+        "https://puckpedia.com/player/yanni-gourde"
+      ]
+    },
+    {
+      "id": 8477034,
+      "name": "Jaycob Megna",
+      "legacy": 850000,
+      "candidate": 800000,
+      "start": "2025-26",
+      "end": "2026-27",
+      "tier": "D",
+      "upstream": [
+        "https://bsky.app/profile/puckpedia.com/post/3lswlrm32xc2l"
+      ],
+      "proposed": 850000,
+      "reason": "Retain legacy; Earlier-season amount",
+      "evidence": [
+        "https://puckpedia.com/player/jaycob-megna/contracts"
+      ]
+    },
+    {
+      "id": 8477446,
+      "name": "Michael McCarron",
+      "legacy": 3333333,
+      "candidate": 3330000,
+      "start": "2026-27",
+      "end": "2031-32",
+      "tier": "D",
+      "upstream": [
+        "https://bsky.app/profile/puckpedia.com/post/3mnuyeyyo4b2p"
+      ],
+      "proposed": 3333333,
+      "reason": "Retain legacy; Rounded report",
+      "evidence": [
+        "https://puckpedia.com/player/Michael-McCarron"
+      ]
+    },
+    {
+      "id": 8478048,
+      "name": "Igor Shesterkin",
+      "legacy": 11567857,
+      "candidate": 11500000,
+      "start": "2025-26",
+      "end": "2032-33",
+      "tier": "D",
+      "upstream": [
+        "https://bsky.app/profile/puckpedia.com/post/3lcssdfksec2r"
+      ],
+      "proposed": 11567857,
+      "reason": "Retain legacy; Season-specific cap hit, not signing-announcement AAV",
+      "evidence": [
+        "https://puckpedia.com/player/igor-shesterkin/contracts"
+      ]
+    },
+    {
+      "id": 8479359,
+      "name": "Beck Malenstyn",
+      "legacy": 2916667,
+      "candidate": 2917000,
+      "start": "2026-27",
+      "end": "2031-32",
+      "tier": "D",
+      "upstream": [
+        "https://bsky.app/profile/puckpedia.com/post/3mph2z4sogm2u"
+      ],
+      "proposed": 2916667,
+      "reason": "Retain legacy; Rounded report",
+      "evidence": [
+        "https://puckpedia.com/player/BECK-MALENSTYN"
+      ]
+    },
+    {
+      "id": 8480113,
+      "name": "Alex Iafallo",
+      "legacy": 3666667,
+      "candidate": 3670000,
+      "start": "2025-26",
+      "end": "2027-28",
+      "tier": "D",
+      "upstream": [
+        "https://bsky.app/profile/puckpedia.com/post/3lmx6bniq4l2q"
+      ],
+      "proposed": 3666666,
+      "reason": "Propose correction; Exact source amount differs from both",
+      "evidence": [
+        "https://puckpedia.com/player/Alex-Iafallo/contracts"
+      ]
+    },
+    {
+      "id": 8480801,
+      "name": "Brady Tkachuk",
+      "legacy": 8330674,
+      "candidate": 8205714,
+      "start": "2021-22",
+      "end": "2027-28",
+      "tier": "E",
+      "upstream": [
+        "https://web.archive.org/web/20240609205354/https://www.capfriendly.com/players/brady-tkachuk"
+      ],
+      "proposed": 8205714,
+      "reason": "Propose correction; Earlier-season cap hit in legacy; signing team Ottawa is not current team; verify current assignment separately",
+      "evidence": [
+        "https://puckpedia.com/player/brady-tkachuk/contracts"
+      ]
+    },
+    {
+      "id": 8480870,
+      "name": "Bo Groulx",
+      "legacy": 812500,
+      "candidate": 813000,
+      "start": "2025-26",
+      "end": "2026-27",
+      "tier": "D",
+      "upstream": [
+        "https://bsky.app/profile/puckpedia.com/post/3lswvtiy2da2o"
+      ],
+      "proposed": 812500,
+      "reason": "Retain legacy; Rounded report",
+      "evidence": [
+        "https://puckpedia.com/player/bo-groulx"
+      ]
+    },
+    {
+      "id": 8481030,
+      "name": "Jack St. Ivany",
+      "legacy": 850000,
+      "candidate": 775000,
+      "start": "2024-25",
+      "end": "2026-27",
+      "tier": "E",
+      "upstream": [
+        "https://web.archive.org/web/20240609204414/https://www.capfriendly.com/players/jack-st-ivany"
+      ],
+      "proposed": 850000,
+      "reason": "Retain legacy; Current deal has $850k in 2026-27; extension starts 2027-28 per https://puckpedia.com/player/john-st-ivany",
+      "evidence": [
+        "https://puckpedia.com/player/john-st-ivany/contracts",
+        "https://puckpedia.com/player/john-st-ivany"
+      ]
+    },
+    {
+      "id": 8481030,
+      "name": "Jack St. Ivany",
+      "legacy": 850000,
+      "candidate": 1175000,
+      "start": "2026-27",
+      "end": "2027-28",
+      "tier": "D",
+      "upstream": [
+        "https://bsky.app/profile/puckpedia.com/post/3n2ypjvsjjq2p"
+      ],
+      "proposed": 850000,
+      "reason": "Reject current-season extension; move to 2027-28; Current deal has $850k in 2026-27; extension starts 2027-28 per https://puckpedia.com/player/john-st-ivany",
+      "evidence": [
+        "https://puckpedia.com/player/john-st-ivany/contracts",
+        "https://puckpedia.com/player/john-st-ivany"
+      ]
+    },
+    {
+      "id": 8482125,
+      "name": "Alexander Holtz",
+      "legacy": 835352,
+      "candidate": 837000,
+      "start": "2025-26",
+      "end": "2026-27",
+      "tier": "D",
+      "upstream": [
+        "https://bsky.app/profile/puckpedia.com/post/3m2n4t4qc3b2o"
+      ],
+      "proposed": 835352,
+      "reason": "Retain legacy; Season-specific cap hit",
+      "evidence": [
+        "https://puckpedia.com/player/ALEXANDER-HOLTZ"
+      ]
+    },
+    {
+      "id": 8482751,
+      "name": "Ryan Winterton",
+      "legacy": 1250000,
+      "candidate": 1125000,
+      "start": "2026-27",
+      "end": "2027-28",
+      "tier": "D",
+      "upstream": [
+        "https://bsky.app/profile/puckpedia.com/post/3mfnesfwgh424"
+      ],
+      "proposed": 1125000,
+      "reason": "Propose correction; Candidate corroborated",
+      "evidence": [
+        "https://puckpedia.com/player/ryan-winterton"
+      ]
+    },
+    {
+      "id": 8483444,
+      "name": "Nathan Gaucher",
+      "legacy": 886666,
+      "candidate": 886667,
+      "start": "2022-23",
+      "end": "2026-27",
+      "tier": "E",
+      "upstream": [
+        "https://web.archive.org/web/20240609204711/https://www.capfriendly.com/players/nathan-gaucher"
+      ],
+      "proposed": 886666,
+      "reason": "Retain legacy; One-dollar rounding; ELC schedule",
+      "evidence": [
+        "https://puckpedia.com/player/NATHAN-GAUCHER"
+      ]
+    },
+    {
+      "id": 8483447,
+      "name": "Conor Geekie",
+      "legacy": 886666,
+      "candidate": 886667,
+      "start": "2022-23",
+      "end": "2026-27",
+      "tier": "E",
+      "upstream": [
+        "https://web.archive.org/web/20240609205835/https://www.capfriendly.com/players/conor-geekie"
+      ],
+      "proposed": 886666,
+      "reason": "Retain legacy; One-dollar rounding; signing-team history is not current team",
+      "evidence": [
+        "https://puckpedia.com/player/Conor-Geekie"
+      ]
+    },
+    {
+      "id": 8483452,
+      "name": "Hunter Haight",
+      "legacy": 883333,
+      "candidate": 865833,
+      "start": "2023-24",
+      "end": "2026-27",
+      "tier": "E",
+      "upstream": [
+        "https://web.archive.org/web/20240609205610/https://www.capfriendly.com/players/hunter-haight"
+      ],
+      "proposed": 883333,
+      "reason": "Retain legacy; Current-season cap hit; archived value not current",
+      "evidence": [
+        "https://puckpedia.com/player/Hunter-Haight"
+      ]
+    },
+    {
+      "id": 8483464,
+      "name": "Marco Kasper",
+      "legacy": 886666,
+      "candidate": 886667,
+      "start": "2022-23",
+      "end": "2026-27",
+      "tier": "E",
+      "upstream": [
+        "https://web.archive.org/web/20240609205217/https://www.capfriendly.com/players/marco-kasper"
+      ],
+      "proposed": 886666,
+      "reason": "Retain legacy; One-dollar rounding",
+      "evidence": [
+        "https://puckpedia.com/player/Marco-kasper"
+      ]
+    },
+    {
+      "id": 8483468,
+      "name": "Jiri Kulich",
+      "legacy": 886666,
+      "candidate": 886667,
+      "start": "2022-23",
+      "end": "2026-27",
+      "tier": "E",
+      "upstream": [
+        "https://web.archive.org/web/20240609210816/https://www.capfriendly.com/players/jiri-kulich"
+      ],
+      "proposed": 886666,
+      "reason": "Retain legacy; One-dollar rounding",
+      "evidence": [
+        "https://puckpedia.com/player/jiri-kulich"
+      ]
+    },
+    {
+      "id": 8483472,
+      "name": "Maveric Lamoureux",
+      "legacy": 886666,
+      "candidate": 886667,
+      "start": "2022-23",
+      "end": "2026-27",
+      "tier": "E",
+      "upstream": [
+        "https://web.archive.org/web/20240609204653/https://www.capfriendly.com/players/maveric-lamoureux"
+      ],
+      "proposed": 886666,
+      "reason": "Retain legacy; One-dollar rounding",
+      "evidence": [
+        "https://puckpedia.com/player/Maveric-Lamoureux"
+      ]
+    },
+    {
+      "id": 8483485,
+      "name": "Denton Mateychuk",
+      "legacy": 886666,
+      "candidate": 886667,
+      "start": "2022-23",
+      "end": "2026-27",
+      "tier": "E",
+      "upstream": [
+        "https://web.archive.org/web/20240609204024/https://www.capfriendly.com/players/denton-mateychuk"
+      ],
+      "proposed": 886666,
+      "reason": "Retain legacy; One-dollar rounding",
+      "evidence": [
+        "https://puckpedia.com/player/denton-mateychuk"
+      ]
+    },
+    {
+      "id": 8483489,
+      "name": "Fraser Minten",
+      "legacy": 879166,
+      "candidate": 816667,
+      "start": "2022-23",
+      "end": "2026-27",
+      "tier": "E",
+      "upstream": [
+        "https://web.archive.org/web/20240609205305/https://www.capfriendly.com/players/fraser-minten"
+      ],
+      "proposed": 879166,
+      "reason": "Retain legacy; Current ELC; future extension separate",
+      "evidence": [
+        "https://puckpedia.com/player/fraser-minten/contracts"
+      ]
+    },
+    {
+      "id": 8483500,
+      "name": "Noah Ostlund",
+      "legacy": 886666,
+      "candidate": 886667,
+      "start": "2022-23",
+      "end": "2026-27",
+      "tier": "E",
+      "upstream": [
+        "https://web.archive.org/web/20240609210821/https://www.capfriendly.com/players/noah-ostlund"
+      ],
+      "proposed": 886666,
+      "reason": "Retain legacy; Current ELC; $6.6m extension begins 2027-28, ends 2034-35 per https://www.nhl.com/news/noah-ostlund-signs-8-year-contract-with-buffalo-sabres and https://puckpedia.com/signing/10803",
+      "evidence": [
+        "https://puckpedia.com/player/noah-stlund",
+        "https://www.nhl.com/news/noah-ostlund-signs-8-year-contract-with-buffalo-sabres",
+        "https://puckpedia.com/signing/10803"
+      ]
+    },
+    {
+      "id": 8483500,
+      "name": "Noah Ostlund",
+      "legacy": 886666,
+      "candidate": 6600000,
+      "start": "2026-27",
+      "end": "2033-34",
+      "tier": "D",
+      "upstream": [
+        "https://bsky.app/profile/puckpedia.com/post/3mviovhyyti2s"
+      ],
+      "proposed": 886666,
+      "reason": "Reject current-season extension; move to 2027-28; Current ELC; $6.6m extension begins 2027-28, ends 2034-35 per https://www.nhl.com/news/noah-ostlund-signs-8-year-contract-with-buffalo-sabres and https://puckpedia.com/signing/10803",
+      "evidence": [
+        "https://puckpedia.com/player/noah-stlund",
+        "https://www.nhl.com/news/noah-ostlund-signs-8-year-contract-with-buffalo-sabres",
+        "https://puckpedia.com/signing/10803"
+      ]
+    },
+    {
+      "id": 8483506,
+      "name": "Sam Rinzel",
+      "legacy": 941667,
+      "candidate": 942000,
+      "start": "2024-25",
+      "end": "2026-27",
+      "tier": "D",
+      "upstream": [
+        "https://bsky.app/profile/puckpedia.com/post/3lljvugzt5f26"
+      ],
+      "proposed": 941667,
+      "reason": "Retain legacy; Rounded report",
+      "evidence": [
+        "https://puckpedia.com/player/SAM-RINZEL"
+      ]
+    },
+    {
+      "id": 8483512,
+      "name": "Matt Savoie",
+      "legacy": 886666,
+      "candidate": 886667,
+      "start": "2022-23",
+      "end": "2026-27",
+      "tier": "E",
+      "upstream": [
+        "https://web.archive.org/web/20240609210821/https://www.capfriendly.com/players/matthew-savoie"
+      ],
+      "proposed": 886666,
+      "reason": "Retain legacy; One-dollar rounding; signing team not current team",
+      "evidence": [
+        "https://puckpedia.com/player/MATTHEW-SAVOIE"
+      ]
+    },
+    {
+      "id": 8483524,
+      "name": "Shane Wright",
+      "legacy": 886666,
+      "candidate": 886667,
+      "start": "2022-23",
+      "end": "2026-27",
+      "tier": "E",
+      "upstream": [
+        "https://web.archive.org/web/20240702214727/https://www.capfriendly.com/players/shane-wright"
+      ],
+      "proposed": 886666,
+      "reason": "Retain legacy; One-dollar rounding",
+      "evidence": [
+        "https://puckpedia.com/player/shane-wright/contracts"
+      ]
+    },
+    {
+      "id": 8483532,
+      "name": "Clay Stevenson",
+      "legacy": 850000,
+      "candidate": 775000,
+      "start": "2024-25",
+      "end": "2026-27",
+      "tier": "E",
+      "upstream": [
+        "https://web.archive.org/web/20240609205044/https://www.capfriendly.com/players/clay-stevenson"
+      ],
+      "proposed": 850000,
+      "reason": "Retain legacy; Earlier-season cap",
+      "evidence": [
+        "https://puckpedia.com/player/clay-stevenson/contracts"
+      ]
+    },
+    {
+      "id": 8483669,
+      "name": "Adam Sykora",
+      "legacy": 881666,
+      "candidate": 806667,
+      "start": "2022-23",
+      "end": "2026-27",
+      "tier": "E",
+      "upstream": [
+        "https://web.archive.org/web/20240609203947/https://www.capfriendly.com/players/adam-sykora"
+      ],
+      "proposed": 881666,
+      "reason": "Retain legacy; Current ELC cap",
+      "evidence": [
+        "https://puckpedia.com/player/adam-s%C3%BDkora"
+      ]
+    },
+    {
+      "id": 8483673,
+      "name": "Oskar Pettersson",
+      "legacy": 910000,
+      "candidate": 835000,
+      "start": "2023-24",
+      "end": "2026-27",
+      "tier": "E",
+      "upstream": [
+        "https://web.archive.org/web/20240609205341/https://www.capfriendly.com/players/oskar-pettersson2"
+      ],
+      "proposed": 910000,
+      "reason": "Retain legacy; Current ELC cap",
+      "evidence": [
+        "https://puckpedia.com/player/oskar-pettersson"
+      ]
+    },
+    {
+      "id": 8483678,
+      "name": "Elias Pettersson",
+      "legacy": 913333,
+      "candidate": 838333,
+      "start": "2023-24",
+      "end": "2026-27",
+      "tier": "E",
+      "upstream": [
+        "https://web.archive.org/web/20240609210856/https://www.capfriendly.com/players/elias-pettersson2"
+      ],
+      "proposed": 913333,
+      "reason": "Retain legacy; Defenseman ID; earlier-season cap",
+      "evidence": [
+        "https://puckpedia.com/player/elias-pettersson-2/contracts"
+      ]
+    },
+    {
+      "id": 8483732,
+      "name": "Vsevolod Komarov",
+      "legacy": 910000,
+      "candidate": 835000,
+      "start": "2023-24",
+      "end": "2026-27",
+      "tier": "E",
+      "upstream": [
+        "https://web.archive.org/web/20240609210822/https://www.capfriendly.com/players/vsevolod-komarov"
+      ],
+      "proposed": 910000,
+      "reason": "Retain legacy; Earlier-season cap",
+      "evidence": [
+        "https://puckpedia.com/player/vsevolod-komarov/contracts"
+      ]
+    },
+    {
+      "id": 8483760,
+      "name": "Hunter McDonald",
+      "legacy": 900000,
+      "candidate": 912500,
+      "start": "2026-27",
+      "end": "2027-28",
+      "tier": "D",
+      "upstream": [
+        "https://bsky.app/profile/puckpedia.com/post/3mteyz3m6nx2n",
+        "https://bsky.app/profile/puckpedia.com/post/3mtf4fslpvb2w"
+      ],
+      "proposed": 912500,
+      "reason": "Propose correction; Candidate corroborated",
+      "evidence": [
+        "https://puckpedia.com/player/hunter-mcdonald/contracts"
+      ]
+    },
+    {
+      "id": 8484142,
+      "name": "Denver Barkey",
+      "legacy": 925833,
+      "candidate": 913333,
+      "start": "2024-25",
+      "end": "2026-27",
+      "tier": "E",
+      "upstream": [
+        "https://web.archive.org/web/20240609204719/https://www.capfriendly.com/players/denver-barkey"
+      ],
+      "proposed": 925833,
+      "reason": "Retain legacy; Current ELC through 2027-28",
+      "evidence": [
+        "https://puckpedia.com/player/Denver-Barkey"
+      ]
+    },
+    {
+      "id": 8484147,
+      "name": "Carson Bjarnason",
+      "legacy": 885000,
+      "candidate": 881667,
+      "start": "2023-24",
+      "end": "2026-27",
+      "tier": "E",
+      "upstream": [
+        "https://web.archive.org/web/20240625111738/https://www.capfriendly.com/players/carson-bjarnason"
+      ],
+      "proposed": 885000,
+      "reason": "Retain legacy; Current ELC through 2027-28",
+      "evidence": [
+        "https://puckpedia.com/player/carson-bjarnason"
+      ]
+    },
+    {
+      "id": 8484148,
+      "name": "Oliver Bonk",
+      "legacy": 909166,
+      "candidate": 918333,
+      "start": "2023-24",
+      "end": "2026-27",
+      "tier": "E",
+      "upstream": [
+        "https://web.archive.org/web/20240609204641/https://www.capfriendly.com/players/oliver-bonk"
+      ],
+      "proposed": 909166,
+      "reason": "Retain legacy; Earlier-season cap; ELC through 2027-28",
+      "evidence": [
+        "https://puckpedia.com/player/oliver-bonk/contracts"
+      ]
+    },
+    {
+      "id": 8484164,
+      "name": "Dalibor Dvorsky",
+      "legacy": 909166,
+      "candidate": 918333,
+      "start": "2023-24",
+      "end": "2026-27",
+      "tier": "E",
+      "upstream": [
+        "https://web.archive.org/web/20240609204440/https://www.capfriendly.com/players/dalibor-dvorsky"
+      ],
+      "proposed": 909166,
+      "reason": "Retain legacy; Earlier-season cap; ELC through 2027-28",
+      "evidence": [
+        "https://puckpedia.com/player/dalibor-dvorsky/contracts"
+      ]
+    },
+    {
+      "id": 8484169,
+      "name": "Drew Fortescue",
+      "legacy": 923333,
+      "candidate": 923000,
+      "start": "2025-26",
+      "end": "2027-28",
+      "tier": "D",
+      "upstream": [
+        "https://bsky.app/profile/puckpedia.com/post/3mhmdsqxjri2y"
+      ],
+      "proposed": 945833,
+      "reason": "Propose correction; Current and next season cap differs from both; first season $923333",
+      "evidence": [
+        "https://puckpedia.com/player/drew-fortescue"
+      ]
+    },
+    {
+      "id": 8484180,
+      "name": "Samuel Honzek",
+      "legacy": 909166,
+      "candidate": 918333,
+      "start": "2023-24",
+      "end": "2026-27",
+      "tier": "E",
+      "upstream": [
+        "https://web.archive.org/web/20240609204956/https://www.capfriendly.com/players/samuel-honzek"
+      ],
+      "proposed": 909166,
+      "reason": "Retain legacy; Current ELC through 2027-28",
+      "evidence": [
+        "https://puckpedia.com/player/SAMUEL-HONZEK"
+      ]
+    },
+    {
+      "id": 8484185,
+      "name": "Nick Lardis",
+      "legacy": 925000,
+      "candidate": 896667,
+      "start": "2024-25",
+      "end": "2026-27",
+      "tier": "E",
+      "upstream": [
+        "https://web.archive.org/web/20240625110519/https://www.capfriendly.com/players/nick-lardis"
+      ],
+      "proposed": 925000,
+      "reason": "Retain legacy; Current ELC through 2027-28",
+      "evidence": [
+        "https://puckpedia.com/player/nick-lardis/contracts"
+      ]
+    },
+    {
+      "id": 8484197,
+      "name": "Oliver Moore",
+      "legacy": 941667,
+      "candidate": 942000,
+      "start": "2024-25",
+      "end": "2026-27",
+      "tier": "D",
+      "upstream": [
+        "https://bsky.app/profile/puckpedia.com/post/3lljvujl3w52j"
+      ],
+      "proposed": 941667,
+      "reason": "Retain legacy; Rounded report",
+      "evidence": [
+        "https://puckpedia.com/player/oliver-moore"
+      ]
+    },
+    {
+      "id": 8484220,
+      "name": "David Reinbacher",
+      "legacy": 909166,
+      "candidate": 918333,
+      "start": "2023-24",
+      "end": "2026-27",
+      "tier": "E",
+      "upstream": [
+        "https://web.archive.org/web/20240621072556/https://www.capfriendly.com/players/david-reinbacher"
+      ],
+      "proposed": 909166,
+      "reason": "Retain legacy; Earlier-season cap; ELC through 2027-28",
+      "evidence": [
+        "https://puckpedia.com/player/david-reinbacher/contracts"
+      ]
+    },
+    {
+      "id": 8484234,
+      "name": "Aydar Suniev",
+      "legacy": 923333,
+      "candidate": 923000,
+      "start": "2024-25",
+      "end": "2026-27",
+      "tier": "D",
+      "upstream": [
+        "https://bsky.app/profile/puckpedia.com/post/3lluf6qi2hd2b"
+      ],
+      "proposed": 923333,
+      "reason": "Retain legacy; Rounded report",
+      "evidence": [
+        "https://puckpedia.com/player/Aydar-Suniev"
+      ]
+    },
+    {
+      "id": 8484238,
+      "name": "Anton Wahlberg",
+      "legacy": 893333,
+      "candidate": 865000,
+      "start": "2023-24",
+      "end": "2026-27",
+      "tier": "E",
+      "upstream": [
+        "https://web.archive.org/web/20240609205622/https://www.capfriendly.com/players/anton-wahlberg"
+      ],
+      "proposed": 893333,
+      "reason": "Retain legacy; Current ELC through 2027-28",
+      "evidence": [
+        "https://puckpedia.com/player/anton-wahlberg/contracts"
+      ]
+    },
+    {
+      "id": 8484471,
+      "name": "Emmitt Finnie",
+      "legacy": 921667,
+      "candidate": 845000,
+      "start": "2024-25",
+      "end": "2026-27",
+      "tier": "E",
+      "upstream": [
+        "https://web.archive.org/web/20240609205222/https://www.capfriendly.com/players/emmitt-finnie"
+      ],
+      "proposed": 921667,
+      "reason": "Retain legacy; Current ELC through 2027-28",
+      "evidence": [
+        "https://puckpedia.com/player/emmitt-finnie/contracts"
+      ]
+    },
+    {
+      "id": 8485037,
+      "name": "Chase Wutzke",
+      "legacy": 958333,
+      "candidate": 955833,
+      "start": "2025-26",
+      "end": "2027-28",
+      "tier": "D",
+      "upstream": [
+        "https://bsky.app/profile/puckpedia.com/post/3lzh3rgxwxb2t"
+      ],
+      "proposed": 958333,
+      "reason": "Retain legacy; Current ELC through 2028-29",
+      "evidence": [
+        "https://puckpedia.com/player/chase-wutzke/contracts"
+      ]
+    },
+    {
+      "id": 8482929,
+      "name": "Emil Martinsen Lilleberg",
+      "legacy": 850000,
+      "candidate": 800000,
+      "start": "2025-26",
+      "end": "2026-27",
+      "tier": "E",
+      "upstream": [
+        "https://web.archive.org/web/20240704221626/https://www.capfriendly.com/teams/lightning"
+      ],
+      "proposed": 850000,
+      "reason": "Retain legacy; Earlier-season cap",
+      "evidence": [
+        "https://puckpedia.com/player/emil-martinsen-lilleberg"
+      ]
+    },
+    {
+      "id": 8476958,
+      "name": "Jaccob Slavin",
+      "legacy": 6396074,
+      "candidate": 6396063,
+      "start": "2025-26",
+      "end": "2029-30",
+      "tier": "E",
+      "upstream": [
+        "https://web.archive.org/web/20240704224958/https://www.capfriendly.com/teams/hurricanes"
+      ],
+      "proposed": 6396062,
+      "reason": "Propose correction; Exact source amount differs from both; keep term through 2032-33",
+      "evidence": [
+        "https://puckpedia.com/player/jaccob-slavin/contracts"
+      ]
+    }
+  ],
+  "roster": [
+    {
+      "id": 8473994,
+      "name": "Jamie Benn",
+      "position": "L",
+      "legacy": null,
+      "candidate": 850000,
+      "proposed": 850000,
+      "evidence": [
+        "https://www.nhl.com/news/jamie-benn-signs-one-year-contract-with-dallas-stars",
+        "https://puckpedia.com/player/jamie-benn"
+      ],
+      "reason": "Propose roster + contract observation; $1.15m potential performance bonus; reported AAV $2m, base cap hit $850k"
+    },
+    {
+      "id": 8476278,
+      "name": "Colin Blackwell",
+      "position": "C",
+      "legacy": 850000,
+      "candidate": null,
+      "proposed": 850000,
+      "evidence": [
+        "https://puckpedia.com/player/colin-blackwell/contracts"
+      ],
+      "reason": "Keep existing cap; upstream gap"
+    },
+    {
+      "id": 8480840,
+      "name": "Oskar Bäck",
+      "position": "C",
+      "legacy": 825000,
+      "candidate": null,
+      "proposed": 825000,
+      "evidence": [
+        "https://puckpedia.com/player/OSKAR-BACK"
+      ],
+      "reason": "Keep existing cap; upstream gap"
+    },
+    {
+      "id": 8475168,
+      "name": "Matt Duchene",
+      "position": "C",
+      "legacy": 4500000,
+      "candidate": 4500000,
+      "proposed": 4500000,
+      "evidence": [
+        "https://puckpedia.com/player/matt-duchene/contracts"
+      ],
+      "reason": "Keep existing cap; upstream agrees"
+    },
+    {
+      "id": 8476889,
+      "name": "Radek Faksa",
+      "position": "C",
+      "legacy": 2000000,
+      "candidate": 2000000,
+      "proposed": 2000000,
+      "evidence": [
+        "https://puckpedia.com/player/radek-faksa/contracts"
+      ],
+      "reason": "Keep existing cap; upstream agrees"
+    },
+    {
+      "id": 8478449,
+      "name": "Roope Hintz",
+      "position": "C",
+      "legacy": 8450000,
+      "candidate": 8450000,
+      "proposed": 8450000,
+      "evidence": [
+        "https://puckpedia.com/player/ROOPE-HINTZ"
+      ],
+      "reason": "Keep existing cap; upstream agrees"
+    },
+    {
+      "id": 8484829,
+      "name": "Justin Hryckowian",
+      "position": "C",
+      "legacy": 950000,
+      "candidate": null,
+      "proposed": 950000,
+      "evidence": [
+        "https://puckpedia.com/player/justin-hryckowian"
+      ],
+      "reason": "Keep existing cap; upstream gap"
+    },
+    {
+      "id": 8484938,
+      "name": "Arttu Hyry",
+      "position": "R",
+      "legacy": 875000,
+      "candidate": 875000,
+      "proposed": 875000,
+      "evidence": [
+        "https://puckpedia.com/player/arttu-hyry/contracts"
+      ],
+      "reason": "Keep existing cap; upstream agrees"
+    },
+    {
+      "id": 8482740,
+      "name": "Wyatt Johnston",
+      "position": "C",
+      "legacy": 8400000,
+      "candidate": 8400000,
+      "proposed": 8400000,
+      "evidence": [
+        "https://puckpedia.com/player/Wyatt-Johnston"
+      ],
+      "reason": "Keep existing cap; upstream agrees"
+    },
+    {
+      "id": 8481641,
+      "name": "Joel Kiviranta",
+      "position": "L",
+      "legacy": null,
+      "candidate": null,
+      "proposed": 1000000,
+      "evidence": [
+        "https://www.nhl.com/stars/news/topic/press-releases/dallas-stars-sign-forward-joel-kiviranta-to-one-year-1-million-contract-070126",
+        "https://puckpedia.com/signing/10626"
+      ],
+      "reason": "Propose roster + contract observation; One-year contract"
+    },
+    {
+      "id": 8474102,
+      "name": "David Perron",
+      "position": "L",
+      "legacy": null,
+      "candidate": null,
+      "proposed": 850000,
+      "evidence": [
+        "https://www.nhl.com/stars/news/topic/press-releases/dallas-stars-sign-forward-david-perron-to-one-year-850-000-contract",
+        "https://puckpedia.com/signing/10841"
+      ],
+      "reason": "Propose roster + contract observation; Signed October 2026; one-year contract"
+    },
+    {
+      "id": 8478420,
+      "name": "Mikko Rantanen",
+      "position": "R",
+      "legacy": 12000000,
+      "candidate": 12000000,
+      "proposed": 12000000,
+      "evidence": [
+        "https://puckpedia.com/player/MIKKO-RANTANEN",
+        "https://www.nhl.com/stars/news/topic/press-releases/dallas-stars-acquire-forward-mikko-rantanen-from-the-carolina-hurricanes-sign-to-eight-year-contract-extension-030725"
+      ],
+      "reason": "Keep existing cap; upstream agrees; reject candidate 2024-25–2031-32 span, retain 2025-26–2032-33"
+    },
+    {
+      "id": 8480027,
+      "name": "Jason Robertson",
+      "position": "L",
+      "legacy": 12000000,
+      "candidate": null,
+      "proposed": 12000000,
+      "evidence": [
+        "https://puckpedia.com/player/jason-Robertson"
+      ],
+      "reason": "Keep existing cap; upstream gap"
+    },
+    {
+      "id": 8475794,
+      "name": "Tyler Seguin",
+      "position": "C",
+      "legacy": 9850000,
+      "candidate": 9850000,
+      "proposed": 9850000,
+      "evidence": [
+        "https://puckpedia.com/player/tyler-seguin/contracts"
+      ],
+      "reason": "Keep existing cap; upstream agrees"
+    },
+    {
+      "id": 8479351,
+      "name": "Sam Steel",
+      "position": "C",
+      "legacy": 2100000,
+      "candidate": null,
+      "proposed": 2100000,
+      "evidence": [
+        "https://puckpedia.com/player/sam-steel"
+      ],
+      "reason": "Keep existing cap; upstream gap; future extension $3.7m 2027-28–2030-31 ([source](https://puckpedia.com/signing/10819))"
+    },
+    {
+      "id": 8483425,
+      "name": "Lian Bichsel",
+      "position": "D",
+      "legacy": 918333,
+      "candidate": null,
+      "proposed": 918333,
+      "evidence": [
+        "https://puckpedia.com/player/lian-bichsel/contracts"
+      ],
+      "reason": "Keep existing cap; upstream gap; preserve bonus-inclusive AAV separately"
+    },
+    {
+      "id": 8477335,
+      "name": "Kyle Burroughs",
+      "position": "D",
+      "legacy": null,
+      "candidate": null,
+      "proposed": 850000,
+      "evidence": [
+        "https://www.nhl.com/stars/news/topic/transactions/dallas-stars-sign-defenseman-kyle-burroughs-to-one-year-two-way-contract-070626",
+        "https://puckpedia.com/signing/10698"
+      ],
+      "reason": "Propose roster + contract observation; Two-way deal; NHL cap hit when applicable"
+    },
+    {
+      "id": 8478476,
+      "name": "Kyle Capobianco",
+      "position": "D",
+      "legacy": 875000,
+      "candidate": 875000,
+      "proposed": 875000,
+      "evidence": [
+        "https://puckpedia.com/player/kyle-capobianco"
+      ],
+      "reason": "Keep existing cap; upstream agrees"
+    },
+    {
+      "id": 8481581,
+      "name": "Thomas Harley",
+      "position": "D",
+      "legacy": 10587000,
+      "candidate": null,
+      "proposed": 10587000,
+      "evidence": [
+        "https://puckpedia.com/player/THOMAS-HARLEY",
+        "https://www.nhl.com/stars/news/topic/transactions/dallas-stars-sign-defenseman-thomas-harley-to-eight-year-84-696-million-contract-extension-102825"
+      ],
+      "reason": "Keep existing cap; upstream gap"
+    },
+    {
+      "id": 8480036,
+      "name": "Miro Heiskanen",
+      "position": "D",
+      "legacy": 8450000,
+      "candidate": 8450000,
+      "proposed": 8450000,
+      "evidence": [
+        "https://puckpedia.com/player/miro-heiskanen/contracts"
+      ],
+      "reason": "Keep existing cap; upstream agrees"
+    },
+    {
+      "id": 8476902,
+      "name": "Esa Lindell",
+      "position": "D",
+      "legacy": 5250000,
+      "candidate": null,
+      "proposed": 5250000,
+      "evidence": [
+        "https://puckpedia.com/player/Esa-Lindell"
+      ],
+      "reason": "Keep existing cap; upstream gap"
+    },
+    {
+      "id": 8480878,
+      "name": "Nils Lundkvist",
+      "position": "D",
+      "legacy": 1750000,
+      "candidate": null,
+      "proposed": 1750000,
+      "evidence": [
+        "https://puckpedia.com/player/Nils-Lundkvist"
+      ],
+      "reason": "Keep existing cap; upstream gap"
+    },
+    {
+      "id": 8474574,
+      "name": "Tyler Myers",
+      "position": "D",
+      "legacy": 3000000,
+      "candidate": null,
+      "proposed": 3000000,
+      "evidence": [
+        "https://puckpedia.com/player/tyler-myers/contracts"
+      ],
+      "reason": "Keep existing cap; upstream gap"
+    },
+    {
+      "id": 8479193,
+      "name": "Casey DeSmith",
+      "position": "G",
+      "legacy": 1000000,
+      "candidate": null,
+      "proposed": 1000000,
+      "evidence": [
+        "https://puckpedia.com/player/casey-desmith"
+      ],
+      "reason": "Keep existing cap; upstream gap; future extension $2.5m 2027-28–2028-29 ([source](https://puckpedia.com/signing/10833))"
+    },
+    {
+      "id": 8479979,
+      "name": "Jake Oettinger",
+      "position": "G",
+      "legacy": 8250000,
+      "candidate": null,
+      "proposed": 8250000,
+      "evidence": [
+        "https://puckpedia.com/player/jake-Oettinger"
+      ],
+      "reason": "Keep existing cap; upstream gap"
+    }
+  ],
+  "extensions": [
+    {
+      "id": 8481030,
+      "name": "Jack St. Ivany",
+      "start": "2027-28",
+      "end": "2028-29",
+      "cap": 1175000,
+      "evidence": [
+        "https://puckpedia.com/player/john-st-ivany"
+      ],
+      "reason": "Reject premature 2026-27 extension candidate."
+    },
+    {
+      "id": 8483500,
+      "name": "Noah Ostlund",
+      "start": "2027-28",
+      "end": "2034-35",
+      "cap": 6600000,
+      "evidence": [
+        "https://www.nhl.com/news/noah-ostlund-signs-8-year-contract-with-buffalo-sabres",
+        "https://puckpedia.com/signing/10803"
+      ],
+      "reason": "Reject premature 2026-27 extension candidate."
+    },
+    {
+      "id": 8479351,
+      "name": "Sam Steel",
+      "start": "2027-28",
+      "end": "2030-31",
+      "cap": 3700000,
+      "evidence": [
+        "https://puckpedia.com/signing/10819"
+      ],
+      "reason": "Future extension observation only."
+    },
+    {
+      "id": 8479193,
+      "name": "Casey DeSmith",
+      "start": "2027-28",
+      "end": "2028-29",
+      "cap": 2500000,
+      "evidence": [
+        "https://puckpedia.com/signing/10833"
+      ],
+      "reason": "Future extension observation only."
+    }
+  ],
+  "term": {
+    "id": 8478420,
+    "name": "Mikko Rantanen",
+    "old_start": "2024-25",
+    "old_end": "2031-32",
+    "start": "2025-26",
+    "end": "2032-33",
+    "cap": 12000000,
+    "evidence": [
+      "https://www.nhl.com/stars/news/topic/press-releases/dallas-stars-acquire-forward-mikko-rantanen-from-the-carolina-hurricanes-sign-to-eight-year-contract-extension-030725"
+    ]
+  }
+}
