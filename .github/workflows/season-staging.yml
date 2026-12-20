@@ -28,7 +28,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Offline validator
-        run: node --test scripts/staging/season-staging.test.mjs
+        run: node --test scripts/staging/season-staging.test.mjs scripts/staging/review-plan.test.mjs
       - name: Prepare and load snapshot twice
         shell: bash
         env:
@@ -116,3 +116,16 @@ jobs:
           echo 'Actual release candidate import and replay reconciliation passed.'
       - name: Audit cap discrepancies and current Dallas roster
         run: node scripts/staging/audit-reconciliation.mjs "$RUNNER_TEMP/caplens-external/batch.json"
+      - name: Rehearse reviewed corrections without canonical promotion
+        shell: bash
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          pg() { docker exec -i "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d caplens_ci "$@"; }
+          pg < scripts/staging/review-schema.test-only.sql
+          node scripts/staging/prepare-review-plan.mjs "$RUNNER_TEMP/caplens-snapshot/batch.json" "$RUNNER_TEMP/caplens-external/batch.json" "$RUNNER_TEMP/caplens-review"
+          pg < "$RUNNER_TEMP/caplens-review/load-review.sql"
+          pg < "$RUNNER_TEMP/caplens-review/load-review.sql"
+          pg < scripts/staging/review-rehearsal.test.sql
+          echo '75 pending review proposals loaded and replayed; original claims and legacy fixture unchanged.'
