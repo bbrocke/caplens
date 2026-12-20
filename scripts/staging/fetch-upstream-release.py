@@ -1,6 +1,7 @@
 """Download one consistent public rolling release; never execute remote code."""
 import csv
 import hashlib
+import io
 import json
 import pathlib
 import sys
@@ -40,7 +41,7 @@ for name in ("contracts.json","contract_seasons.json","timestamp.json","sources.
         raise RuntimeError(f"Asset digest mismatch: {actual}")
     selected[name] = {"asset":actual,"id":asset["id"],"updated_at":asset["updated_at"],"sha256":digest,"size":len(raw)}
     if actual.endswith(".csv"):
-        rows = list(csv.DictReader(raw.decode("utf-8-sig").splitlines()))
+        rows = list(csv.DictReader(io.StringIO(raw.decode("utf-8-sig"),newline="")))
         (out/name).write_text(json.dumps(rows,ensure_ascii=False),encoding="utf-8")
         (out/actual).write_bytes(raw)
     else:
@@ -56,3 +57,8 @@ manifest = {"release_id":before["id"],"tag":before["tag_name"],"assets":selected
 (out/"download-manifest.json").write_text(json.dumps(manifest,indent=2),encoding="utf-8")
 print(json.dumps(manifest,indent=2))
 print("Upstream metadata:",(out/"timestamp.json").read_text(encoding="utf-8")[:4000])
+
+for name, key in [("contracts.json","contract_key"),("contract_seasons.json","contract_key"),("sources.json","source_id")]:
+    rows = json.loads((out/name).read_text(encoding="utf-8"))
+    valid = [r.get(key) for r in rows if isinstance(r.get(key),str) and r[key].strip()]
+    print("Release structure:",json.dumps({"file":name,"rows":len(rows),"fields":sorted(rows[0]) if rows else [],"valid_string_keys":len(valid),"distinct_string_keys":len(set(valid))}))
