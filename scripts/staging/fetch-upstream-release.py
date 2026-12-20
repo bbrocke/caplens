@@ -4,6 +4,7 @@ import hashlib
 import io
 import json
 import pathlib
+import os
 import sys
 import urllib.request
 
@@ -13,7 +14,10 @@ out = pathlib.Path(sys.argv[1])
 out.mkdir(exist_ok=False)
 
 def get(url):
-    with urllib.request.urlopen(urllib.request.Request(url,headers=HEADERS), timeout=120) as response:
+    headers = dict(HEADERS)
+    if url == API and os.environ.get('GH_TOKEN'):
+        headers['Authorization'] = 'Bearer ' + os.environ['GH_TOKEN']
+    with urllib.request.urlopen(urllib.request.Request(url,headers=headers), timeout=120) as response:
         return response.read()
 
 def release():
