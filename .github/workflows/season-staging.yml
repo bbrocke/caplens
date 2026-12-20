@@ -1,0 +1,112 @@
+name: Isolated season staging
+on:
+  push:
+    branches: [feature/season-staging-review]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: caplens-season-staging-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  postgres-rehearsal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: ci-only-disposable
+          POSTGRES_DB: caplens_ci
+        options: >-
+          --health-cmd "pg_isready -U postgres -d caplens_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      PG_CONTAINER: ${{ job.services.postgres.id }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Offline validator
+        run: node --test scripts/staging/season-staging.test.mjs
+      - name: Prepare and load snapshot twice
+        shell: bash
+        run: |
+          set -euo pipefail
+          pg() { docker exec -i "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d caplens_ci "$@"; }
+          pg <<'SQL'
+          CREATE ROLE anon NOLOGIN;
+          CREATE ROLE authenticated NOLOGIN;
+          CREATE ROLE service_role NOLOGIN;
+          CREATE TABLE public.players (id bigint PRIMARY KEY, nhl_player_id bigint UNIQUE);
+          INSERT INTO public.players VALUES (1, 123);
+          SQL
+          pg < scripts/staging/season-schema.review.sql
+          pg < scripts/staging/season-schema.test.sql
+          node scripts/staging/prepare-season-staging.mjs --out "$RUNNER_TEMP/caplens-snapshot"
+          pg < "$RUNNER_TEMP/caplens-snapshot/load-staging.sql"
+          pg < "$RUNNER_TEMP/caplens-snapshot/load-staging.sql"
+          pg <<'SQL'
+          DO $test$
+          BEGIN
+            IF (SELECT count(*) FROM caplens_stage.import_batches) <> 1 OR
+               (SELECT count(*) FROM caplens_stage.contract_claims) <> 691 OR
+               (SELECT count(*) FROM caplens_stage.roster_claims) <> 25 OR
+               (SELECT count(*) FROM caplens_stage.held_claims) <> 0 OR
+               (SELECT count(*) FROM caplens_stage.contract_claims WHERE aav_usd IS NULL) <> 606 OR
+               (SELECT count(*) FROM public.players) <> 1 OR
+               NOT EXISTS (SELECT 1 FROM public.players WHERE id=1 AND nhl_player_id=123) THEN
+              RAISE EXCEPTION 'Snapshot/replay/legacy fixture assertion failed';
+            END IF;
+            IF EXISTS (SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+              WHERE n.nspname='caplens_stage' AND c.relkind='r' AND NOT c.relrowsecurity) THEN
+              RAISE EXCEPTION 'Missing staging RLS';
+            END IF;
+          END
+          $test$;
+          SELECT source, count(*) AS claims, count(aav_usd) AS aavs FROM caplens_stage.contract_claims GROUP BY source;
+          SQL
+          echo 'PostgreSQL schema, rollback fixtures, RLS, 691 claims, 25 corrections and replay checks passed.'
+      - name: Download actual public release and check provenance
+        run: python3 scripts/staging/fetch-upstream-release.py "$RUNNER_TEMP/nhl-release"
+      - name: Prepare, summarize and load real external candidate batch twice
+        shell: bash
+        run: |
+          set -euo pipefail
+          pg() { docker exec -i "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d caplens_ci "$@"; }
+          node scripts/staging/prepare-season-staging.mjs --out "$RUNNER_TEMP/caplens-external" --upstream "$RUNNER_TEMP/nhl-release"
+          node --input-type=module - "$RUNNER_TEMP/caplens-external/batch.json" <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const batch=JSON.parse(fs.readFileSync(process.argv[2]));
+          const upstream=batch.claims.filter(r=>r.source==='ehlersio');
+          const current=upstream.filter(r=>r.season==='2026-27');
+          const prior=new Map(batch.claims.filter(r=>r.source!=='ehlersio').map(r=>[r.nhl_player_id+':'+r.season,r]));
+          const overlap=current.filter(r=>prior.has(r.nhl_player_id+':'+r.season));
+          const disagreements=overlap.filter(r=>r.cap_hit_usd!==null && prior.get(r.nhl_player_id+':'+r.season).cap_hit_usd!==r.cap_hit_usd);
+          const reasons={};
+          for (const row of batch.held) for (const reason of row.reasons) reasons[reason]=(reasons[reason]??0)+1;
+          console.log(JSON.stringify({upstreamRows:upstream.length,currentRows:current.length,currentUniqueIds:new Set(current.map(r=>r.nhl_player_id)).size,currentCapHits:current.filter(r=>r.cap_hit_usd!==null).length,currentAavs:current.filter(r=>r.aav_usd!==null).length,heldRows:batch.held.length,overlapRows:overlap.length,capHitDisagreementRows:disagreements.length,heldReasons:reasons},null,2));
+          assert.ok(upstream.length>0,'No accepted upstream candidates');
+          assert.ok(current.some(r=>r.cap_hit_usd!==null),'No explicit current season cap hits');
+          JS
+          pg < "$RUNNER_TEMP/caplens-external/load-staging.sql"
+          pg < "$RUNNER_TEMP/caplens-external/load-staging.sql"
+          pg <<'SQL'
+          DO $test$
+          BEGIN
+            IF (SELECT count(*) FROM caplens_stage.import_batches) <> 2 OR
+               EXISTS (SELECT 1 FROM caplens_stage.import_batches b WHERE
+                 jsonb_array_length(b.payload->'claims') <> (SELECT count(*) FROM caplens_stage.contract_claims c WHERE c.batch_id=b.batch_id)
+                 OR jsonb_array_length(b.payload->'roster') <> (SELECT count(*) FROM caplens_stage.roster_claims c WHERE c.batch_id=b.batch_id)
+                 OR jsonb_array_length(b.payload->'held') <> (SELECT count(*) FROM caplens_stage.held_claims c WHERE c.batch_id=b.batch_id))
+               OR (SELECT count(*) FROM public.players) <> 1 THEN
+              RAISE EXCEPTION 'External import/replay reconciliation failed';
+            END IF;
+          END
+          $test$;
+          SELECT source,season,count(*) FROM caplens_stage.contract_claims WHERE season='2026-27' GROUP BY 1,2;
+          SQL
+          echo 'Actual release candidate import and replay reconciliation passed.'
